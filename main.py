@@ -6,7 +6,8 @@ window = display.set_mode((700,500))
 display.set_caption('pygame window')
 background = transform.scale(image.load('window.png'),(700,500))
 clock = time.Clock()
-
+font.init()
+my_font = font.Font(None, 36)
 
 class GameSprite(sprite.Sprite):
     def __init__(self, player_im, player_x, player_y, width, height, player_speed):
@@ -44,10 +45,14 @@ class Ball(GameSprite):
         self.speed_x = player_speed
         self.speed_y = player_speed
     def update(self):
+        global misses
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
         if self.rect.x <= 0 or self.rect.x >= 700 - self.width:
-            self.speed_x *= -1
+                misses += 1
+                self.rect.x = 300
+                self.rect.y = 250
+
         if self.rect.y <= 0 or self.rect.y >= 500 - self.height:
             self.speed_y *= -1
 
@@ -55,6 +60,10 @@ class Ball(GameSprite):
 player_1 = Player('platform.png', 50, 20, 20, 100, 5)
 player_2 = Player_2('platform.png', 650, 400, 20, 100,5)
 ball = Ball('ballball.png', 300, 250, 40, 40, 4)
+
+misses = 0
+hits = 0
+
 
 game = True
 finish = False
@@ -75,6 +84,22 @@ while game:
 
         ball.update()
         ball.reset()
+
+
+        
+        if sprite.collide_rect(player_1, ball) or sprite.collide_rect(player_2, ball):
+            ball.speed_x *= -1
+            ball.speed_y *= -1
+            hits +=1
+
+        
+
+        miss_text = my_font.render('Пропущено:' + str(misses), True, (0, 0, 255))
+        window.blit(miss_text,(20, 20))
+
+        hit_text = my_font.render('Отбито:' + str(hits), True, (0, 0, 255))
+        window.blit(hit_text,(550, 20))
+        
 
     display.update()
     clock.tick(FPS)
